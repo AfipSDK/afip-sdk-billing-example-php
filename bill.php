@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Dotenv\Dotenv;
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
 
-$dotenv = Dotenv::createImmutable(__DIR__ . '/..');
+$dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->safeLoad();
 
 function json_response(array $data, int $status = 200): void
@@ -34,6 +34,24 @@ function format_date_number(?int $value): ?string
     }
 
     return substr($string, 6, 2) . '/' . substr($string, 4, 2) . '/' . substr($string, 0, 4);
+}
+
+function get_value(array|object|null $source, string $key, mixed $default = null): mixed
+{
+    if (is_array($source)) {
+        return $source[$key] ?? $default;
+    }
+
+    if (is_object($source)) {
+        return $source->{$key} ?? $default;
+    }
+
+    return $default;
+}
+
+function to_array(mixed $value): array
+{
+    return json_decode(json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), true) ?? [];
 }
 
 try {
@@ -74,7 +92,7 @@ try {
 
     $numero_de_factura = (int) $lastVoucher + 1;
     $importe_total = $importe_gravado + $importe_iva + $importe_exento_iva;
-    $fecha = max((int) ($voucherInfo['CbteFch'] ?? today_as_number()), today_as_number());
+    $fecha = max((int) get_value($voucherInfo, 'CbteFch', today_as_number()), today_as_number());
 
     $data = [
         'CantReg' => 1,
@@ -109,7 +127,7 @@ try {
 
     $billResponse = $afip->ElectronicBilling->CreateVoucher($data);
 
-    $caeDue = (string) ($billResponse['CAEFchVto'] ?? '');
+    $caeDue = (string) get_value($billResponse, 'CAEFchVto', '');
     if (str_contains($caeDue, '-')) {
         [$year, $month, $day] = explode('-', $caeDue);
         $caeDue = "$day/$month/$year";
@@ -121,7 +139,7 @@ try {
         'issue_date' => format_date_number($fecha),
         'cae_due_date' => $caeDue,
         'issuer_cuit' => (int) $_ENV['AFIP_CUIT'],
-        'cae' => (string) ($billResponse['CAE'] ?? ''),
+        'cae' => (string) get_value($billResponse, 'CAE', ''),
         'issuer_business_name' => 'Empresa imaginaria S.A.',
         'issuer_address' => 'Calle falsa 123',
         'issuer_iva_condition' => 'Responsable inscripto',
@@ -168,7 +186,7 @@ try {
         ],
     ]);
 
-    json_response($pdfResponse, 200);
+    json_response(to_array($pdfResponse), 200);
 } catch (Throwable $e) {
     json_response(['message' => $e->getMessage()], 400);
 }
