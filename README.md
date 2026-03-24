@@ -3,6 +3,8 @@
 Ejemplo simple de facturación electrónica con [Afip SDK](https://afipsdk.com/) usando **PHP nativo**.
 Genera **Facturas B** y devuelve un PDF.
 
+<img width="1283" height="840" alt="image" src="https://github.com/user-attachments/assets/4ccc86be-1a54-4bd2-8f20-36ee24b5b0bc" />
+
 ## Qué hace
 
 - Endpoint `POST /bill` con datos de factura.
