@@ -14,7 +14,7 @@ Genera **Facturas B** y devuelve un PDF.
 
 - PHP 8.1+
 - Composer
-- Access token de Afip SDK
+- Access token de [Afip SDK](https://app.afipsdk.com/)
 - CUIT emisor
 
 ## Instalación
