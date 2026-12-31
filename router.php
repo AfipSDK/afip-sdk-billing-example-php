@@ -3,9 +3,16 @@
 declare(strict_types=1);
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
-$filePath = __DIR__ . '/public' . $uri;
+$publicDir = realpath(__DIR__ . '/public');
+$filePath = realpath(__DIR__ . '/public' . $uri);
 
-if ($uri !== '/' && is_file($filePath)) {
+// Only files inside /public are served: realpath resolves ".." and symlinks, so a path that
+// walks out of the directory (or does not exist) is rejected before reading anything
+$insidePublic = $publicDir !== false
+    && $filePath !== false
+    && str_starts_with($filePath, $publicDir . DIRECTORY_SEPARATOR);
+
+if ($uri !== '/' && $insidePublic && is_file($filePath)) {
     $ext = pathinfo($filePath, PATHINFO_EXTENSION);
     $mime = match ($ext) {
         'css' => 'text/css; charset=utf-8',
